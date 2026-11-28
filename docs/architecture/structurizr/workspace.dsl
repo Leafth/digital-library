@@ -18,7 +18,7 @@ workspace "Biblioteca Digital" "Arquitetura C4" {
                 tags "Backend"
 
                 group "Adaptadores de Entrada" {
-                    controllers = component "REST Controllers" "Endpoints e DTOs." "NestJS" {
+                    controllers = component "REST Controllers" "Adaptadores HTTP que acionam as interfaces públicas dos casos de uso (portas de entrada)." "NestJS" {
                         tags "Entrada"
                     }
 
@@ -108,7 +108,7 @@ workspace "Biblioteca Digital" "Arquitetura C4" {
                     }
                 }
 
-                group "Aplicação" {
+                group "Aplicação — Casos de Uso / Portas de Entrada" {
                     ucLembretes = component "Caso de Uso: Agendar Lembretes" "Identifica empréstimos a vencer e gera as tarefas de lembrete." {
                         tags "Aplicacao"
                     }
@@ -266,6 +266,16 @@ workspace "Biblioteca Digital" "Arquitetura C4" {
             title "C3 - Componentes do Processador de Notificações"
             include *
             autoLayout tb
+        }
+
+        image emprestimos C4_Emprestimos {
+            image ../diagrams/c4-emprestimos.svg
+            title "C4 - Realização de Empréstimos"
+        }
+
+        image devolucoes C4_Devolucoes {
+            image ../diagrams/c4-devolucao.svg
+            title "C4 - Registro de Devoluções"
         }
 
         styles {
