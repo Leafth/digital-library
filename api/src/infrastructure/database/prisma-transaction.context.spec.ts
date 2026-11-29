@@ -1,5 +1,8 @@
 import { PrismaService } from './prisma.service.js';
-import { PrismaTransactionContext } from './prisma-transaction.context.js';
+import {
+  PrismaTransactionContext,
+  TransacaoObrigatoriaError,
+} from './prisma-transaction.context.js';
 
 function criarPrismaFalso() {
   const transacao = { nome: 'transacao' };
@@ -50,6 +53,23 @@ describe('PrismaTransactionContext', () => {
 
     expect(clienteInterno).toBe(transacao);
     expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it('exige uma transação ativa para o cliente transacional', async () => {
+    const { prisma, transacao } = criarPrismaFalso();
+    const contexto = new PrismaTransactionContext(
+      prisma as unknown as PrismaService,
+    );
+
+    expect(() => contexto.clienteTransacional).toThrow(
+      TransacaoObrigatoriaError,
+    );
+
+    const clienteUsado = await contexto.executar(
+      async () => contexto.clienteTransacional,
+    );
+
+    expect(clienteUsado).toBe(transacao);
   });
 
   it('propaga o erro do trabalho para que a transação seja desfeita', async () => {

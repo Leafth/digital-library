@@ -5,6 +5,13 @@ import { PrismaService } from './prisma.service.js';
 
 export type PrismaCliente = Prisma.TransactionClient;
 
+export class TransacaoObrigatoriaError extends Error {
+  constructor() {
+    super('A operação com bloqueio exige uma transação ativa.');
+    this.name = 'TransacaoObrigatoriaError';
+  }
+}
+
 @Injectable()
 export class PrismaTransactionContext {
   private readonly armazenamento = new AsyncLocalStorage<PrismaCliente>();
@@ -13,6 +20,16 @@ export class PrismaTransactionContext {
 
   get cliente(): PrismaCliente {
     return this.armazenamento.getStore() ?? this.prisma;
+  }
+
+  get clienteTransacional(): PrismaCliente {
+    const transacao = this.armazenamento.getStore();
+
+    if (transacao === undefined) {
+      throw new TransacaoObrigatoriaError();
+    }
+
+    return transacao;
   }
 
   emTransacao(): boolean {
