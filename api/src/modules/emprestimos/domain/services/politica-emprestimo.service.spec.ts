@@ -170,6 +170,42 @@ describe('PoliticaEmprestimo', () => {
         politica.validarElegibilidade(leitor, [emprestimo], dataReferencia),
       ).not.toThrow();
     });
+
+    it('não deve contabilizar empréstimos ativos de outros leitores', () => {
+      const leitor = criarLeitor();
+
+      const emprestimos = [
+        criarEmprestimo('1'),
+        criarEmprestimo('2'),
+        Emprestimo.criar({
+          id: 'emprestimo-3',
+          leitorId: 'outro-leitor',
+          exemplarId: 'exemplar-3',
+          dataEmprestimo: new Date('2026-11-20T10:00:00Z'),
+          dataPrevistaDevolucao: new Date('2026-12-04T10:00:00Z'),
+        }),
+      ];
+
+      expect(() =>
+        politica.validarElegibilidade(leitor, emprestimos, dataReferencia),
+      ).not.toThrow();
+    });
+
+    it('não deve considerar atrasos de outros leitores', () => {
+      const leitor = criarLeitor();
+
+      const emprestimo = Emprestimo.criar({
+        id: 'emprestimo-3',
+        leitorId: 'outro-leitor',
+        exemplarId: 'exemplar-3',
+        dataEmprestimo: new Date('2026-11-01T10:00:00Z'),
+        dataPrevistaDevolucao: new Date('2026-11-15T10:00:00Z'),
+      });
+
+      expect(() =>
+        politica.validarElegibilidade(leitor, [emprestimo], dataReferencia),
+      ).not.toThrow();
+    });
   });
 
   describe('calcularDataPrevistaDevolucao', () => {

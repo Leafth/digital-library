@@ -20,8 +20,9 @@ export class PoliticaEmprestimo {
       throw new LeitorInativoError();
     }
 
-    const emprestimosAtivos = emprestimos.filter((emprestimo) =>
-      emprestimo.estaAtivo(),
+    const emprestimosAtivos = emprestimos.filter(
+      (emprestimo) =>
+        emprestimo.leitorId === leitor.id && emprestimo.estaAtivo(),
     );
 
     if (
