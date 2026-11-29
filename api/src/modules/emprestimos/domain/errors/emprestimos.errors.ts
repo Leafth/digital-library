@@ -47,3 +47,9 @@ export class ExemplarNaoEncontradoError extends DomainError {
     super('Exemplar não encontrado.');
   }
 }
+
+export class ReservaTransicaoInvalidaError extends DomainError {
+  constructor() {
+    super('A reserva não permite essa transição de estado.');
+  }
+}
