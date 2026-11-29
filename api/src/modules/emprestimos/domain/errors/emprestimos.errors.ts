@@ -53,3 +53,27 @@ export class ReservaTransicaoInvalidaError extends DomainError {
     super('A reserva não permite essa transição de estado.');
   }
 }
+
+export class DataEmprestimoInvalidaError extends DomainError {
+  constructor() {
+    super('A data do empréstimo é inválida.');
+  }
+}
+
+export class PrazoDevolucaoInvalidoError extends DomainError {
+  constructor() {
+    super('O prazo de devolução do empréstimo é inválido.');
+  }
+}
+
+export class DataDevolucaoInvalidaError extends DomainError {
+  constructor() {
+    super('A data de devolução do empréstimo é inválida.');
+  }
+}
+
+export class EstadoEmprestimoInvalidoError extends DomainError {
+  constructor() {
+    super('O estado do empréstimo é incompatível com sua data de devolução.');
+  }
+}

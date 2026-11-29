@@ -11,6 +11,11 @@ import {
   EmprestimoNaoEncontradoError,
   EmprestimoJaDevolvidoError,
   ExemplarNaoEncontradoError,
+  DataEmprestimoInvalidaError,
+  PrazoDevolucaoInvalidoError,
+  DataDevolucaoInvalidaError,
+  EstadoEmprestimoInvalidoError,
+  ReservaTransicaoInvalidaError,
 } from './emprestimos.errors.js';
 
 describe('Erros de domínio de empréstimos', () => {
@@ -23,6 +28,11 @@ describe('Erros de domínio de empréstimos', () => {
     EmprestimoNaoEncontradoError,
     EmprestimoJaDevolvidoError,
     ExemplarNaoEncontradoError,
+    DataEmprestimoInvalidaError,
+    PrazoDevolucaoInvalidoError,
+    DataDevolucaoInvalidaError,
+    EstadoEmprestimoInvalidoError,
+    ReservaTransicaoInvalidaError,
   ];
 
   it.each(erros)('%s deve representar um erro de domínio', (ClasseErro) => {
