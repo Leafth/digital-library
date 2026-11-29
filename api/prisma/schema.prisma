@@ -1,9 +1,174 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
   moduleFormat = "esm"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+// ==========================================
+// ENUMS
+// ==========================================
+
+enum PerfilUsuario {
+  LEITOR
+  BIBLIOTECARIO
+}
+
+enum SituacaoLeitor {
+  ATIVO
+  SUSPENSO
+  INATIVO
+}
+
+enum StatusEmprestimo {
+  ATIVO
+  DEVOLVIDO
+}
+
+enum StatusExemplar {
+  DISPONIVEL
+  EMPRESTADO
+  RESERVADO
+  INDISPONIVEL
+}
+
+enum StatusReserva {
+  PENDENTE
+  AGUARDANDO_RETIRADA
+  ATENDIDA
+  CANCELADA
+  EXPIRADA
+}
+
+// ==========================================
+// USUARIOS
+// ==========================================
+
+model Usuario {
+  id        String        @id @default(uuid()) @db.Uuid
+  nome      String
+  email     String        @unique
+  senhaHash String
+  perfil    PerfilUsuario
+
+  leitor Leitor?
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@map("usuarios")
+}
+
+// ==========================================
+// LEITORES
+// ==========================================
+
+model Leitor {
+  id        String         @id @default(uuid()) @db.Uuid
+  usuarioId String         @unique @db.Uuid
+  situacao  SituacaoLeitor @default(ATIVO)
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  emprestimos Emprestimo[]
+  reservas    Reserva[]
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@map("leitores")
+}
+
+// ==========================================
+// OBRAS
+// ==========================================
+
+model Obra {
+  id     String @id @default(uuid()) @db.Uuid
+  titulo String
+  autor  String
+
+  exemplares Exemplar[]
+  reservas   Reserva[]
+
+  excluidoEm   DateTime?
+  criadoEm     DateTime  @default(now())
+  atualizadoEm DateTime  @updatedAt
+
+  @@map("obras")
+}
+
+// ==========================================
+// EXEMPLARES
+// ==========================================
+
+model Exemplar {
+  id     String         @id @default(uuid()) @db.Uuid
+  obraId String         @db.Uuid
+  status StatusExemplar @default(DISPONIVEL)
+
+  obra Obra @relation(fields: [obraId], references: [id], onDelete: Restrict)
+
+  emprestimos Emprestimo[]
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([obraId, status])
+  @@map("exemplares")
+}
+
+// ==========================================
+// EMPRESTIMOS
+// ==========================================
+
+model Emprestimo {
+  id         String @id @default(uuid()) @db.Uuid
+  leitorId   String @db.Uuid
+  exemplarId String @db.Uuid
+
+  dataEmprestimo        DateTime
+  dataPrevistaDevolucao DateTime
+  dataDevolucao         DateTime?
+
+  status StatusEmprestimo @default(ATIVO)
+
+  leitor   Leitor   @relation(fields: [leitorId], references: [id], onDelete: Restrict)
+  exemplar Exemplar @relation(fields: [exemplarId], references: [id], onDelete: Restrict)
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([leitorId, status])
+  @@index([exemplarId, status])
+  @@index([status, dataPrevistaDevolucao])
+  @@map("emprestimos")
+}
+
+// ==========================================
+// RESERVAS
+// ==========================================
+
+model Reserva {
+  id       String @id @default(uuid()) @db.Uuid
+  obraId   String @db.Uuid
+  leitorId String @db.Uuid
+
+  dataSolicitacao DateTime  @default(now())
+  prazoRetirada   DateTime?
+
+  status StatusReserva @default(PENDENTE)
+
+  obra   Obra   @relation(fields: [obraId], references: [id], onDelete: Restrict)
+  leitor Leitor @relation(fields: [leitorId], references: [id], onDelete: Restrict)
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  @@index([obraId, status, dataSolicitacao, id])
+  @@index([leitorId, status])
+  @@map("reservas")
 }
