@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { StatusEmprestimo } from '../enums/status-emprestimo.enum.js';
-import { EmprestimoJaDevolvidoError } from '../errors/emprestimos.errors.js';
+import {
+  EmprestimoJaDevolvidoError,
+  DataEmprestimoInvalidaError,
+  PrazoDevolucaoInvalidoError,
+  DataDevolucaoInvalidaError,
+  EstadoEmprestimoInvalidoError,
+} from '../errors/emprestimos.errors.js';
 
 import { Emprestimo } from './emprestimo.entity.js';
 
@@ -225,6 +231,128 @@ describe('Emprestimo', () => {
       expect(emprestimo.dataDevolucao).toEqual(
         new Date('2026-12-10T10:00:00Z'),
       );
+    });
+  });
+
+  describe('invariantes de domínio', () => {
+    function criarDadosValidos() {
+      return {
+        id: 'emprestimo-1',
+        leitorId: 'leitor-1',
+        exemplarId: 'exemplar-1',
+        dataEmprestimo: new Date('2026-11-29T10:00:00Z'),
+        dataPrevistaDevolucao: new Date('2026-12-13T10:00:00Z'),
+      };
+    }
+
+    it('não deve criar um empréstimo com data inválida', () => {
+      expect(() =>
+        Emprestimo.criar({
+          ...criarDadosValidos(),
+          dataEmprestimo: new Date('invalid'),
+        }),
+      ).toThrow(DataEmprestimoInvalidaError);
+    });
+
+    it('não deve criar um empréstimo com prazo inválido', () => {
+      expect(() =>
+        Emprestimo.criar({
+          ...criarDadosValidos(),
+          dataPrevistaDevolucao: new Date('invalid'),
+        }),
+      ).toThrow(PrazoDevolucaoInvalidoError);
+    });
+
+    it('não deve criar um empréstimo com prazo anterior à realização', () => {
+      expect(() =>
+        Emprestimo.criar({
+          ...criarDadosValidos(),
+          dataPrevistaDevolucao: new Date('2026-11-28T10:00:00Z'),
+        }),
+      ).toThrow(PrazoDevolucaoInvalidoError);
+    });
+
+    it('não deve reconstituir um empréstimo ativo com data de devolução', () => {
+      expect(
+        () =>
+          new Emprestimo({
+            ...criarDadosValidos(),
+            status: StatusEmprestimo.ATIVO,
+            dataDevolucao: new Date('2026-12-05T10:00:00Z'),
+          }),
+      ).toThrow(EstadoEmprestimoInvalidoError);
+    });
+
+    it('não deve reconstituir um empréstimo devolvido sem data de devolução', () => {
+      expect(
+        () =>
+          new Emprestimo({
+            ...criarDadosValidos(),
+            status: StatusEmprestimo.DEVOLVIDO,
+            dataDevolucao: null,
+          }),
+      ).toThrow(EstadoEmprestimoInvalidoError);
+    });
+
+    it('não deve reconstituir um empréstimo com devolução anterior à realização', () => {
+      expect(
+        () =>
+          new Emprestimo({
+            ...criarDadosValidos(),
+            status: StatusEmprestimo.DEVOLVIDO,
+            dataDevolucao: new Date('2026-11-28T10:00:00Z'),
+          }),
+      ).toThrow(DataDevolucaoInvalidaError);
+    });
+
+    it('não deve reconstituir um empréstimo com data de devolução inválida', () => {
+      expect(
+        () =>
+          new Emprestimo({
+            ...criarDadosValidos(),
+            status: StatusEmprestimo.DEVOLVIDO,
+            dataDevolucao: new Date('invalid'),
+          }),
+      ).toThrow(DataDevolucaoInvalidaError);
+    });
+
+    it('não deve devolver um empréstimo com data inválida', () => {
+      const emprestimo = Emprestimo.criar(criarDadosValidos());
+
+      expect(() => emprestimo.devolver(new Date('invalid'))).toThrow(
+        DataDevolucaoInvalidaError,
+      );
+    });
+
+    it('não deve devolver um empréstimo antes da sua realização', () => {
+      const emprestimo = Emprestimo.criar(criarDadosValidos());
+
+      expect(() =>
+        emprestimo.devolver(new Date('2026-11-28T10:00:00Z')),
+      ).toThrow(DataDevolucaoInvalidaError);
+    });
+
+    it('deve preservar o estado após uma devolução inválida', () => {
+      const emprestimo = Emprestimo.criar(criarDadosValidos());
+
+      expect(() =>
+        emprestimo.devolver(new Date('2026-11-28T10:00:00Z')),
+      ).toThrow(DataDevolucaoInvalidaError);
+
+      expect(emprestimo.status).toBe(StatusEmprestimo.ATIVO);
+
+      expect(emprestimo.dataDevolucao).toBeNull();
+    });
+
+    it('deve permitir uma devolução no instante da realização do empréstimo', () => {
+      const dados = criarDadosValidos();
+      const emprestimo = Emprestimo.criar(dados);
+
+      emprestimo.devolver(dados.dataEmprestimo);
+
+      expect(emprestimo.status).toBe(StatusEmprestimo.DEVOLVIDO);
+
+      expect(emprestimo.dataDevolucao).toEqual(dados.dataEmprestimo);
     });
   });
 });

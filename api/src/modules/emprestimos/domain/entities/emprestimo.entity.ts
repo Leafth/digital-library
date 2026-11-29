@@ -1,5 +1,12 @@
 import { StatusEmprestimo } from '../enums/status-emprestimo.enum.js';
-import { EmprestimoJaDevolvidoError } from '../errors/emprestimos.errors.js';
+
+import {
+  EmprestimoJaDevolvidoError,
+  DataEmprestimoInvalidaError,
+  PrazoDevolucaoInvalidoError,
+  DataDevolucaoInvalidaError,
+  EstadoEmprestimoInvalidoError,
+} from '../errors/emprestimos.errors.js';
 
 export interface EmprestimoProps {
   id: string;
@@ -18,6 +25,8 @@ export type CriarEmprestimoProps = Omit<
 
 export class Emprestimo {
   constructor(private readonly props: EmprestimoProps) {
+    this.validarInvariantes(props);
+
     this.props = {
       ...props,
       dataEmprestimo: new Date(props.dataEmprestimo),
@@ -78,7 +87,47 @@ export class Emprestimo {
       throw new EmprestimoJaDevolvidoError();
     }
 
+    this.validarDataDevolucao(dataDevolucao, this.props.dataEmprestimo);
+
     this.props.dataDevolucao = new Date(dataDevolucao);
     this.props.status = StatusEmprestimo.DEVOLVIDO;
+  }
+
+  private validarInvariantes(props: EmprestimoProps): void {
+    if (Number.isNaN(props.dataEmprestimo.getTime())) {
+      throw new DataEmprestimoInvalidaError();
+    }
+
+    if (
+      Number.isNaN(props.dataPrevistaDevolucao.getTime()) ||
+      props.dataPrevistaDevolucao.getTime() < props.dataEmprestimo.getTime()
+    ) {
+      throw new PrazoDevolucaoInvalidoError();
+    }
+
+    if (
+      (props.status === StatusEmprestimo.ATIVO &&
+        props.dataDevolucao !== null) ||
+      (props.status === StatusEmprestimo.DEVOLVIDO &&
+        props.dataDevolucao === null)
+    ) {
+      throw new EstadoEmprestimoInvalidoError();
+    }
+
+    if (props.dataDevolucao !== null) {
+      this.validarDataDevolucao(props.dataDevolucao, props.dataEmprestimo);
+    }
+  }
+
+  private validarDataDevolucao(
+    dataDevolucao: Date,
+    dataEmprestimo: Date,
+  ): void {
+    if (
+      Number.isNaN(dataDevolucao.getTime()) ||
+      dataDevolucao.getTime() < dataEmprestimo.getTime()
+    ) {
+      throw new DataDevolucaoInvalidaError();
+    }
   }
 }
