@@ -161,4 +161,44 @@ describe('Reserva', () => {
       expect(reserva.prazoRetirada).toEqual(new Date('2026-12-01T10:00:00Z'));
     });
   });
+
+  describe('estaPendente', () => {
+    it('deve identificar uma reserva pendente', () => {
+      const reserva = criarReserva();
+
+      expect(reserva.estaPendente()).toBe(true);
+    });
+
+    it.each([
+      StatusReserva.AGUARDANDO_RETIRADA,
+      StatusReserva.ATENDIDA,
+      StatusReserva.CANCELADA,
+      StatusReserva.EXPIRADA,
+    ])('não deve considerar pendente uma reserva %s', (status) => {
+      const reserva = criarReserva(status);
+
+      expect(reserva.estaPendente()).toBe(false);
+    });
+  });
+
+  describe('estaAtiva', () => {
+    it.each([StatusReserva.PENDENTE, StatusReserva.AGUARDANDO_RETIRADA])(
+      'deve considerar ativa uma reserva %s',
+      (status) => {
+        const reserva = criarReserva(status);
+
+        expect(reserva.estaAtiva()).toBe(true);
+      },
+    );
+
+    it.each([
+      StatusReserva.ATENDIDA,
+      StatusReserva.CANCELADA,
+      StatusReserva.EXPIRADA,
+    ])('não deve considerar ativa uma reserva %s', (status) => {
+      const reserva = criarReserva(status);
+
+      expect(reserva.estaAtiva()).toBe(false);
+    });
+  });
 });

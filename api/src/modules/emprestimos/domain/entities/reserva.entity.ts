@@ -47,11 +47,19 @@ export class Reserva {
     return this.props.leitorId === leitorId;
   }
 
+  estaPendente(): boolean {
+    return this.props.status === StatusReserva.PENDENTE;
+  }
+
+  estaAtiva(): boolean {
+    return (
+      this.props.status === StatusReserva.PENDENTE ||
+      this.props.status === StatusReserva.AGUARDANDO_RETIRADA
+    );
+  }
+
   atender(): void {
-    if (
-      this.props.status !== StatusReserva.PENDENTE &&
-      this.props.status !== StatusReserva.AGUARDANDO_RETIRADA
-    ) {
+    if (!this.estaAtiva()) {
       throw new ReservaTransicaoInvalidaError();
     }
 
@@ -59,7 +67,7 @@ export class Reserva {
   }
 
   aguardarRetirada(prazoRetirada: Date | null = null): void {
-    if (this.props.status !== StatusReserva.PENDENTE) {
+    if (!this.estaPendente()) {
       throw new ReservaTransicaoInvalidaError();
     }
 
