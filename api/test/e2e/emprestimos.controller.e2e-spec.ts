@@ -18,6 +18,7 @@ import { RolesGuard } from '../../src/modules/auth/adapters/inbound/http/guards/
 import { PerfilUsuario } from '../../src/modules/auth/domain/enums/perfil-usuario.enum.js';
 import { EmprestimosController } from '../../src/modules/emprestimos/adapters/inbound/http/emprestimos.controller.js';
 import { RealizarEmprestimoUseCase } from '../../src/modules/emprestimos/application/use-cases/realizar-emprestimo.use-case.js';
+import { RegistrarDevolucaoUseCase } from '../../src/modules/emprestimos/application/use-cases/registrar-devolucao.use-case.js';
 import { StatusEmprestimo } from '../../src/modules/emprestimos/domain/enums/status-emprestimo.enum.js';
 import { ExemplarIndisponivelError } from '../../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
 
@@ -29,6 +30,7 @@ describe('EmprestimosController (HTTP)', () => {
   let jwt: JwtService;
 
   const executar = vi.fn();
+  const devolver = vi.fn();
   const corpoValido = { leitorId: LEITOR_ID, exemplarId: EXEMPLAR_ID };
 
   function postar(corpo: object, perfil?: PerfilUsuario) {
@@ -49,6 +51,7 @@ describe('EmprestimosController (HTTP)', () => {
         JwtAuthGuard,
         RolesGuard,
         { provide: RealizarEmprestimoUseCase, useValue: { executar } },
+        { provide: RegistrarDevolucaoUseCase, useValue: { executar: devolver } },
       ],
     }).compile();
 
@@ -60,6 +63,7 @@ describe('EmprestimosController (HTTP)', () => {
 
   beforeEach(() => {
     executar.mockReset();
+    devolver.mockReset();
   });
 
   afterAll(async () => {
@@ -117,5 +121,30 @@ describe('EmprestimosController (HTTP)', () => {
     ).expect(409);
 
     expect(resposta.body.error).toBe('ExemplarIndisponivelError');
+  });
+
+  it('protege a devolução e retorna o resultado ao bibliotecário', async () => {
+    const rota = `/emprestimos/${LEITOR_ID}/devolucao`;
+    await request(app.getHttpServer()).patch(rota).expect(401);
+    await request(app.getHttpServer()).patch(rota).set(
+      'Authorization',
+      `Bearer ${jwt.sign({ sub: 'usuario-1', perfil: PerfilUsuario.LEITOR })}`,
+    ).expect(403);
+    expect(devolver).not.toHaveBeenCalled();
+
+    devolver.mockResolvedValue({
+      emprestimoId: LEITOR_ID,
+      leitorId: LEITOR_ID,
+      exemplarId: EXEMPLAR_ID,
+      dataDevolucao: new Date('2026-11-30T12:00:00.000Z'),
+      status: StatusEmprestimo.DEVOLVIDO,
+      reservaId: null,
+    });
+    const resposta = await request(app.getHttpServer()).patch(rota).set(
+      'Authorization',
+      `Bearer ${jwt.sign({ sub: 'usuario-1', perfil: PerfilUsuario.BIBLIOTECARIO })}`,
+    ).expect(200);
+    expect(resposta.body).toMatchObject({ id: LEITOR_ID, status: 'DEVOLVIDO', reservaId: null });
+    expect(devolver).toHaveBeenCalledWith(LEITOR_ID);
   });
 });

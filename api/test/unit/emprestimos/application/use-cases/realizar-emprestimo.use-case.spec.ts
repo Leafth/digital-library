@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RealizarEmprestimoUseCase } from '../../../../../src/modules/emprestimos/application/use-cases/realizar-emprestimo.use-case.js';
+import type { UnitOfWork } from '../../../../../src/modules/emprestimos/application/ports/unit-of-work.port.js';
 import { Emprestimo } from '../../../../../src/modules/emprestimos/domain/entities/emprestimo.entity.js';
 import { Exemplar } from '../../../../../src/modules/emprestimos/domain/entities/exemplar.entity.js';
 import { Leitor } from '../../../../../src/modules/emprestimos/domain/entities/leitor.entity.js';
@@ -70,7 +71,7 @@ describe('RealizarEmprestimoUseCase', () => {
     salvar: vi.fn(),
   };
   const exemplares = { buscarPorIdComBloqueio: vi.fn(), salvar: vi.fn() };
-  const reservas = { listarAtivasPorObra: vi.fn(), salvar: vi.fn() };
+  const reservas = { listarAtivasPorObra: vi.fn(), listarAtivasPorObraComBloqueio: vi.fn(), salvar: vi.fn() };
   const unitOfWork = {
     executar: vi.fn(<T>(trabalho: () => Promise<T>) => trabalho()),
   };
@@ -93,7 +94,7 @@ describe('RealizarEmprestimoUseCase', () => {
       exemplares,
       emprestimos,
       reservas,
-      unitOfWork,
+      unitOfWork as unknown as UnitOfWork,
       { agora: () => new Date(AGORA) },
       new PoliticaEmprestimo(),
       new FilaReservas(),
