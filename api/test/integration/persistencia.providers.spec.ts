@@ -1,7 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '../../src/infrastructure/database/prisma.service.js';
 import { AuthModule } from '../../src/modules/auth/auth.module.js';
-import { USUARIO_REPOSITORY } from '../../src/modules/auth/application/ports/usuario.repository.js';
+import { USUARIO_REPOSITORY } from '../../src/modules/auth/application/ports/usuario.repository.port.js';
 import { PrismaUsuarioRepository } from '../../src/modules/auth/adapters/outbound/persistence/prisma-usuario.repository.js';
 import { EmprestimosModule } from '../../src/modules/emprestimos/emprestimos.module.js';
 import { EMPRESTIMO_REPOSITORY } from '../../src/modules/emprestimos/application/ports/repositories/emprestimo.repository.js';
