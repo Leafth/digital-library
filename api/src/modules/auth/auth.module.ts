@@ -56,6 +56,6 @@ import { RolesGuard } from './adapters/inbound/http/guards/roles.guard.js';
     JwtAuthGuard,
     RolesGuard,
   ],
-  exports: [LoginUseCase, JwtAuthGuard, RolesGuard],
+  exports: [JwtModule, LoginUseCase, JwtAuthGuard, RolesGuard],
 })
 export class AuthModule {}
