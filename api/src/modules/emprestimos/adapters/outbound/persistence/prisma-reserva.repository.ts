@@ -23,6 +23,12 @@ export class PrismaReservaRepository implements ReservaRepository {
     return registros.map((registro) => ReservaMapper.paraDominio(registro));
   }
 
+  async listarAtivasPorObraComBloqueio(obraId: string): Promise<Reserva[]> {
+    const cliente = this.contexto.clienteTransacional;
+    await cliente.$queryRaw`SELECT "id" FROM "reservas" WHERE "obraId" = ${obraId}::uuid AND "status" IN ('PENDENTE'::"StatusReserva", 'AGUARDANDO_RETIRADA'::"StatusReserva") ORDER BY "dataSolicitacao", "id" FOR UPDATE`;
+    return this.listarAtivasPorObra(obraId);
+  }
+
   async salvar(reserva: Reserva): Promise<void> {
     const { id, status, prazoRetirada } =
       ReservaMapper.paraPersistencia(reserva);
