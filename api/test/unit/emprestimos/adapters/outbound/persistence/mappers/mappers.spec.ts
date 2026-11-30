@@ -1,11 +1,11 @@
-import { StatusEmprestimo } from '../../../../domain/enums/status-emprestimo.enum.js';
-import { StatusExemplar } from '../../../../domain/enums/status-exemplar.enum.js';
-import { StatusReserva } from '../../../../domain/enums/status-reserva.enum.js';
-import { SituacaoLeitor } from '../../../../domain/enums/situacao-leitor.enum.js';
-import { EmprestimoMapper } from './emprestimo.mapper.js';
-import { ExemplarMapper } from './exemplar.mapper.js';
-import { LeitorMapper } from './leitor.mapper.js';
-import { ReservaMapper } from './reserva.mapper.js';
+import { StatusEmprestimo } from '../../../../../../../src/modules/emprestimos/domain/enums/status-emprestimo.enum.js';
+import { StatusExemplar } from '../../../../../../../src/modules/emprestimos/domain/enums/status-exemplar.enum.js';
+import { StatusReserva } from '../../../../../../../src/modules/emprestimos/domain/enums/status-reserva.enum.js';
+import { SituacaoLeitor } from '../../../../../../../src/modules/emprestimos/domain/enums/situacao-leitor.enum.js';
+import { EmprestimoMapper } from '../../../../../../../src/modules/emprestimos/adapters/outbound/persistence/mappers/emprestimo.mapper.js';
+import { ExemplarMapper } from '../../../../../../../src/modules/emprestimos/adapters/outbound/persistence/mappers/exemplar.mapper.js';
+import { LeitorMapper } from '../../../../../../../src/modules/emprestimos/adapters/outbound/persistence/mappers/leitor.mapper.js';
+import { ReservaMapper } from '../../../../../../../src/modules/emprestimos/adapters/outbound/persistence/mappers/reserva.mapper.js';
 
 describe('Mapeadores de persistência', () => {
   it('converte empréstimo do banco para o domínio e de volta', () => {

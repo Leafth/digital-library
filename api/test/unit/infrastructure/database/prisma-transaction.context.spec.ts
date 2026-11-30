@@ -1,8 +1,8 @@
-import { PrismaService } from './prisma.service.js';
+import { PrismaService } from '../../../../src/infrastructure/database/prisma.service.js';
 import {
   PrismaTransactionContext,
   TransacaoObrigatoriaError,
-} from './prisma-transaction.context.js';
+} from '../../../../src/infrastructure/database/prisma-transaction.context.js';
 
 function criarPrismaFalso() {
   const transacao = { nome: 'transacao' };

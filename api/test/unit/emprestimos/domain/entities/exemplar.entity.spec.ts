@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { StatusExemplar } from '../enums/status-exemplar.enum.js';
+import { StatusExemplar } from '../../../../../src/modules/emprestimos/domain/enums/status-exemplar.enum.js';
 
 import {
   ExemplarIndisponivelError,
   ReservaPrioritariaError,
-} from '../errors/emprestimos.errors.js';
+} from '../../../../../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
 
-import { Exemplar } from './exemplar.entity.js';
+import { Exemplar } from '../../../../../src/modules/emprestimos/domain/entities/exemplar.entity.js';
 
 describe('Exemplar', () => {
   function criarExemplar(

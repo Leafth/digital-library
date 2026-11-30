@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { PerfilUsuario } from '../enums/perfil-usuario.enum.js';
-import { Usuario } from './usuario.entity.js';
+import { PerfilUsuario } from '../../../../../src/modules/auth/domain/enums/perfil-usuario.enum.js';
+import { Usuario } from '../../../../../src/modules/auth/domain/entities/usuario.entity.js';
 
 describe('Usuario', () => {
   function criarUsuario(perfil: PerfilUsuario = PerfilUsuario.LEITOR): Usuario {
