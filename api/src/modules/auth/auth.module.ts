@@ -14,6 +14,8 @@ import { TokenPort } from './application/ports/token.port.js';
 import { AuthController } from './adapters/inbound/http/auth.controller.js';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { JwtAuthGuard } from './adapters/inbound/http/guards/jwt-auth.guard.js';
+import { PerfisGuard } from './adapters/inbound/http/guards/perfis.guard.js';
 
 @Module({
   imports: [
@@ -50,7 +52,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
       ) => new LoginUseCase(usuarios, senhaHasher, token),
       inject: [USUARIO_REPOSITORY, BcryptSenhaHasherAdapter, JwtTokenAdapter],
     },
+
+    JwtAuthGuard,
+    PerfisGuard,
   ],
-  exports: [LoginUseCase],
+  exports: [LoginUseCase, JwtAuthGuard, PerfisGuard],
 })
 export class AuthModule {}
