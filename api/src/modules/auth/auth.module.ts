@@ -11,9 +11,25 @@ import { JwtTokenAdapter } from './adapters/outbound/security/jwt-token.adapter.
 import { LoginUseCase } from './application/use-cases/login.use-case.js';
 import { SenhaHasherPort } from './application/ports/senha-hasher.port.js';
 import { TokenPort } from './application/ports/token.port.js';
+import { AuthController } from './adapters/inbound/http/auth.controller.js';
+import { JwtModule } from '@nestjs/jwt';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 
 @Module({
-  imports: [DatabaseModule],
+  imports: [
+    DatabaseModule,
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        secret: config.getOrThrow<string>('JWT_SECRET'),
+        signOptions: {
+          expiresIn: '1h',
+        },
+      }),
+    }),
+  ],
+  controllers: [AuthController],
   providers: [
     {
       provide: USUARIO_REPOSITORY,
