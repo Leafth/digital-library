@@ -1,12 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { Usuario as UsuarioRegistro } from '../../../../../generated/prisma/client.js';
 import { PrismaTransactionContext } from '../../../../../infrastructure/database/prisma-transaction.context.js';
-import { UsuarioRepositoryPort } from '../../../application/ports/usuario.repository.port.js';
+import { UsuarioRepository } from '../../../application/ports/usuario.repository.js';
 import { Usuario } from '../../../domain/entities/usuario.entity.js';
 import { PerfilUsuario } from '../../../domain/enums/perfil-usuario.enum.js';
 
 @Injectable()
-export class PrismaUsuarioRepository implements UsuarioRepositoryPort {
+export class PrismaUsuarioRepository implements UsuarioRepository {
   constructor(private readonly contexto: PrismaTransactionContext) {}
 
   async buscarPorEmail(email: string): Promise<Usuario | null> {

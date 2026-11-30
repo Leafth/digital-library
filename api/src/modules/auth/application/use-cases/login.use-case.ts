@@ -1,7 +1,7 @@
 import { CredenciaisInvalidasError } from '../errors/credenciais-invalidas.error.js';
 import { SenhaHasherPort } from '../ports/senha-hasher.port.js';
 import { TokenPort } from '../ports/token.port.js';
-import { UsuarioRepositoryPort } from '../ports/usuario.repository.port.js';
+import { UsuarioRepository } from '../ports/usuario.repository.js';
 
 export interface LoginInput {
   email: string;
@@ -14,7 +14,7 @@ export interface LoginOutput {
 
 export class LoginUseCase {
   constructor(
-    private readonly usuarios: UsuarioRepositoryPort,
+    private readonly usuarios: UsuarioRepository,
     private readonly senhaHasher: SenhaHasherPort,
     private readonly token: TokenPort,
   ) {}
