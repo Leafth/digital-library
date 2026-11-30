@@ -14,31 +14,43 @@ import { PrismaExemplarRepository } from '../../src/modules/emprestimos/adapters
 import { PrismaLeitorRepository } from '../../src/modules/emprestimos/adapters/outbound/persistence/prisma-leitor.repository.js';
 import { PrismaReservaRepository } from '../../src/modules/emprestimos/adapters/outbound/persistence/prisma-reserva.repository.js';
 import { PrismaUnitOfWork } from '../../src/modules/emprestimos/adapters/outbound/persistence/prisma-unit-of-work.adapter.js';
+import { randomBytes } from 'node:crypto';
+import { vi } from 'vitest';
 
 describe('Providers de persistência', () => {
   it('resolve as portas para os adaptadores Prisma', async () => {
-    const modulo = await Test.createTestingModule({
-      imports: [AuthModule, EmprestimosModule],
-    })
-      .overrideProvider(PrismaService)
-      .useValue({})
-      .compile();
+    vi.stubEnv('JWT_SECRET', randomBytes(32).toString('hex'));
 
-    expect(modulo.get(LEITOR_REPOSITORY)).toBeInstanceOf(
-      PrismaLeitorRepository,
-    );
-    expect(modulo.get(EMPRESTIMO_REPOSITORY)).toBeInstanceOf(
-      PrismaEmprestimoRepository,
-    );
-    expect(modulo.get(EXEMPLAR_REPOSITORY)).toBeInstanceOf(
-      PrismaExemplarRepository,
-    );
-    expect(modulo.get(RESERVA_REPOSITORY)).toBeInstanceOf(
-      PrismaReservaRepository,
-    );
-    expect(modulo.get(UNIT_OF_WORK)).toBeInstanceOf(PrismaUnitOfWork);
-    expect(modulo.get(USUARIO_REPOSITORY)).toBeInstanceOf(
-      PrismaUsuarioRepository,
-    );
+    try {
+      const modulo = await Test.createTestingModule({
+        imports: [AuthModule, EmprestimosModule],
+      })
+        .overrideProvider(PrismaService)
+        .useValue({})
+        .compile();
+
+      try {
+        expect(modulo.get(LEITOR_REPOSITORY)).toBeInstanceOf(
+          PrismaLeitorRepository,
+        );
+        expect(modulo.get(EMPRESTIMO_REPOSITORY)).toBeInstanceOf(
+          PrismaEmprestimoRepository,
+        );
+        expect(modulo.get(EXEMPLAR_REPOSITORY)).toBeInstanceOf(
+          PrismaExemplarRepository,
+        );
+        expect(modulo.get(RESERVA_REPOSITORY)).toBeInstanceOf(
+          PrismaReservaRepository,
+        );
+        expect(modulo.get(UNIT_OF_WORK)).toBeInstanceOf(PrismaUnitOfWork);
+        expect(modulo.get(USUARIO_REPOSITORY)).toBeInstanceOf(
+          PrismaUsuarioRepository,
+        );
+      } finally {
+        await modulo.close();
+      }
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 });
