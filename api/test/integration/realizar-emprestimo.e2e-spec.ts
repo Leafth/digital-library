@@ -17,6 +17,7 @@ import { PrismaReservaRepository } from '../../src/modules/emprestimos/adapters/
 import { PrismaUnitOfWork } from '../../src/modules/emprestimos/adapters/outbound/persistence/prisma-unit-of-work.adapter.js';
 import { RELOGIO } from '../../src/modules/emprestimos/application/ports/relogio.port.js';
 import { RealizarEmprestimoUseCase } from '../../src/modules/emprestimos/application/use-cases/realizar-emprestimo.use-case.js';
+import { RegistrarDevolucaoUseCase } from '../../src/modules/emprestimos/application/use-cases/registrar-devolucao.use-case.js';
 import { FilaReservas } from '../../src/modules/emprestimos/domain/services/fila-reservas.service.js';
 import { PoliticaEmprestimo } from '../../src/modules/emprestimos/domain/services/politica-emprestimo.service.js';
 import { EmprestimosModule } from '../../src/modules/emprestimos/emprestimos.module.js';
@@ -167,5 +168,100 @@ describe.skipIf(!urlTeste)('POST /emprestimos com PostgreSQL', () => {
 
     expect(await prisma.emprestimo.count()).toBe(0);
     expect(await statusExemplar()).toBe('RESERVADO');
+  });
+
+  it('completa empréstimo e devolução sem reservas e rejeita duplicata', async () => {
+    const criado = await emprestar(leitorId).expect(201);
+    const rota = `/emprestimos/${criado.body.id}/devolucao`;
+    const devolvido = await request(app.getHttpServer())
+      .patch(rota)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(devolvido.body).toMatchObject({
+      status: 'DEVOLVIDO',
+      reservaId: null,
+      dataDevolucao: AGORA.toISOString(),
+    });
+    const salvo = await prisma.emprestimo.findUniqueOrThrow({
+      where: { id: criado.body.id },
+    });
+    expect(salvo.status).toBe('DEVOLVIDO');
+    expect(salvo.dataDevolucao).toEqual(AGORA);
+    expect(await statusExemplar()).toBe('DISPONIVEL');
+    await request(app.getHttpServer())
+      .patch(rota)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(409);
+  });
+
+  it('destina o exemplar à primeira reserva pendente e permite a retirada', async () => {
+    const criado = await emprestar(leitorId).expect(201);
+    const primeira = await prisma.reserva.create({
+      data: {
+        obraId,
+        leitorId: outroLeitorId,
+        dataSolicitacao: new Date('2026-11-26T12:00:00.000Z'),
+      },
+    });
+    const terceiroLeitorId = await criarLeitor('carla@example.com');
+    const segunda = await prisma.reserva.create({
+      data: {
+        obraId,
+        leitorId: terceiroLeitorId,
+        dataSolicitacao: new Date('2026-11-27T12:00:00.000Z'),
+      },
+    });
+    const devolvido = await request(app.getHttpServer())
+      .patch(`/emprestimos/${criado.body.id}/devolucao`)
+      .set('Authorization', `Bearer ${token}`)
+      .expect(200);
+    expect(devolvido.body.reservaId).toBe(primeira.id);
+    expect(await statusExemplar()).toBe('RESERVADO');
+    expect(
+      (await prisma.reserva.findUniqueOrThrow({ where: { id: primeira.id } }))
+        .status,
+    ).toBe('AGUARDANDO_RETIRADA');
+    expect(
+      (await prisma.reserva.findUniqueOrThrow({ where: { id: segunda.id } }))
+        .status,
+    ).toBe('PENDENTE');
+    await emprestar(outroLeitorId).expect(201);
+    expect(await statusExemplar()).toBe('EMPRESTADO');
+    expect(
+      (await prisma.reserva.findUniqueOrThrow({ where: { id: primeira.id } }))
+        .status,
+    ).toBe('ATENDIDA');
+  });
+
+  it('desfaz a devolução quando a atualização da reserva falha', async () => {
+    const criado = await emprestar(leitorId).expect(201);
+    const reserva = await prisma.reserva.create({
+      data: { obraId, leitorId: outroLeitorId },
+    });
+    const contexto = new PrismaTransactionContext(prisma);
+    const reservasComFalha = new PrismaReservaRepository(contexto);
+    reservasComFalha.salvar = () => Promise.reject(new Error('falha simulada'));
+    const useCase = new RegistrarDevolucaoUseCase(
+      new PrismaEmprestimoRepository(contexto),
+      new PrismaExemplarRepository(contexto),
+      reservasComFalha,
+      new PrismaUnitOfWork(contexto),
+      { agora: () => new Date(AGORA) },
+      new FilaReservas(),
+    );
+
+    await expect(useCase.executar(criado.body.id)).rejects.toThrow(
+      'falha simulada',
+    );
+    const salvo = await prisma.emprestimo.findUniqueOrThrow({
+      where: { id: criado.body.id },
+    });
+    expect(salvo.status).toBe('ATIVO');
+    expect(salvo.dataDevolucao).toBeNull();
+    expect(await statusExemplar()).toBe('EMPRESTADO');
+    expect(
+      (await prisma.reserva.findUniqueOrThrow({ where: { id: reserva.id } }))
+        .status,
+    ).toBe('PENDENTE');
   });
 });
