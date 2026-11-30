@@ -9,5 +9,6 @@ export default defineConfig({
       'test/e2e/**/*.e2e-spec.ts',
       'test/integration/**/*.e2e-spec.ts',
     ],
+    fileParallelism: false,
   },
 });

@@ -1,5 +1,11 @@
 import { DomainError } from './domain.error.js';
 
+export class LeitorNaoEncontradoError extends DomainError {
+  constructor() {
+    super('Leitor não encontrado.');
+  }
+}
+
 export class LeitorInativoError extends DomainError {
   constructor() {
     super('O leitor não está ativo.');
