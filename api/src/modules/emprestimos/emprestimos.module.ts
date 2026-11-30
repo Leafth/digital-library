@@ -23,6 +23,7 @@ import {
   UnitOfWork,
 } from './application/ports/unit-of-work.port.js';
 import { RealizarEmprestimoUseCase } from './application/use-cases/realizar-emprestimo.use-case.js';
+import { RegistrarDevolucaoUseCase } from './application/use-cases/registrar-devolucao.use-case.js';
 import { EmprestimosController } from './adapters/inbound/http/emprestimos.controller.js';
 import { RelogioSistema } from './adapters/outbound/clock/relogio-sistema.adapter.js';
 import { PrismaEmprestimoRepository } from './adapters/outbound/persistence/prisma-emprestimo.repository.js';
@@ -67,6 +68,31 @@ import { PoliticaEmprestimo } from './domain/services/politica-emprestimo.servic
         LEITOR_REPOSITORY,
         EXEMPLAR_REPOSITORY,
         EMPRESTIMO_REPOSITORY,
+        RESERVA_REPOSITORY,
+        UNIT_OF_WORK,
+        RELOGIO,
+      ],
+    },
+    {
+      provide: RegistrarDevolucaoUseCase,
+      useFactory: (
+        emprestimos: EmprestimoRepository,
+        exemplares: ExemplarRepository,
+        reservas: ReservaRepository,
+        unitOfWork: UnitOfWork,
+        relogio: Relogio,
+      ) =>
+        new RegistrarDevolucaoUseCase(
+          emprestimos,
+          exemplares,
+          reservas,
+          unitOfWork,
+          relogio,
+          new FilaReservas(),
+        ),
+      inject: [
+        EMPRESTIMO_REPOSITORY,
+        EXEMPLAR_REPOSITORY,
         RESERVA_REPOSITORY,
         UNIT_OF_WORK,
         RELOGIO,
