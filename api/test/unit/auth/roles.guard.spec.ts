@@ -8,14 +8,14 @@ import {
 
 import { Reflector } from '@nestjs/core';
 
-import { PerfisGuard } from '../../../src/modules/auth/adapters/inbound/http/guards/perfis.guard.js';
+import { RolesGuard } from '../../../src/modules/auth/adapters/inbound/http/guards/roles.guard.js';
 import { PerfilUsuario } from '../../../src/modules/auth/domain/enums/perfil-usuario.enum.js';
 import { RequisicaoAutenticada } from '../../../src/modules/auth/adapters/inbound/http/guards/jwt-auth.guard.js';
 
-describe('PerfisGuard', () => {
+describe('RolesGuard', () => {
   const getAllAndOverride = vi.fn();
 
-  const guard = new PerfisGuard({
+  const guard = new RolesGuard({
     getAllAndOverride,
   } as unknown as Reflector);
 

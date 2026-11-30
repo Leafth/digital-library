@@ -15,7 +15,7 @@ import { AuthController } from './adapters/inbound/http/auth.controller.js';
 import { JwtModule } from '@nestjs/jwt';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { JwtAuthGuard } from './adapters/inbound/http/guards/jwt-auth.guard.js';
-import { PerfisGuard } from './adapters/inbound/http/guards/perfis.guard.js';
+import { RolesGuard } from './adapters/inbound/http/guards/roles.guard.js';
 
 @Module({
   imports: [
@@ -54,8 +54,8 @@ import { PerfisGuard } from './adapters/inbound/http/guards/perfis.guard.js';
     },
 
     JwtAuthGuard,
-    PerfisGuard,
+    RolesGuard,
   ],
-  exports: [LoginUseCase, JwtAuthGuard, PerfisGuard],
+  exports: [LoginUseCase, JwtAuthGuard, RolesGuard],
 })
 export class AuthModule {}
