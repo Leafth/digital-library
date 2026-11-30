@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { Obra } from './obra.entity.js';
+import { Obra } from '../../../../../src/modules/emprestimos/domain/entities/obra.entity.js';
 
 describe('Obra', () => {
   const dadosObra = {

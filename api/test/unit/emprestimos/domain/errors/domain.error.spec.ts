@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { DomainError } from './domain.error.js';
+import { DomainError } from '../../../../../src/modules/emprestimos/domain/errors/domain.error.js';
 
 import {
   LeitorInativoError,
@@ -16,7 +16,7 @@ import {
   DataDevolucaoInvalidaError,
   EstadoEmprestimoInvalidoError,
   ReservaTransicaoInvalidaError,
-} from './emprestimos.errors.js';
+} from '../../../../../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
 
 describe('Erros de domínio de empréstimos', () => {
   const erros = [

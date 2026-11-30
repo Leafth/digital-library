@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { StatusReserva } from '../enums/status-reserva.enum.js';
-import { ReservaTransicaoInvalidaError } from '../errors/emprestimos.errors.js';
-import { Reserva } from './reserva.entity.js';
+import { StatusReserva } from '../../../../../src/modules/emprestimos/domain/enums/status-reserva.enum.js';
+import { ReservaTransicaoInvalidaError } from '../../../../../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
+import { Reserva } from '../../../../../src/modules/emprestimos/domain/entities/reserva.entity.js';
 
 describe('Reserva', () => {
   function criarReserva(

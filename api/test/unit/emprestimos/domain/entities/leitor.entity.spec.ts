@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { SituacaoLeitor } from '../enums/situacao-leitor.enum.js';
-import { Leitor } from './leitor.entity.js';
+import { SituacaoLeitor } from '../../../../../src/modules/emprestimos/domain/enums/situacao-leitor.enum.js';
+import { Leitor } from '../../../../../src/modules/emprestimos/domain/entities/leitor.entity.js';
 
 describe('Leitor', () => {
   const dadosLeitor = {

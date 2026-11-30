@@ -1,15 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
-import { StatusEmprestimo } from '../enums/status-emprestimo.enum.js';
+import { StatusEmprestimo } from '../../../../../src/modules/emprestimos/domain/enums/status-emprestimo.enum.js';
 import {
   EmprestimoJaDevolvidoError,
   DataEmprestimoInvalidaError,
   PrazoDevolucaoInvalidoError,
   DataDevolucaoInvalidaError,
   EstadoEmprestimoInvalidoError,
-} from '../errors/emprestimos.errors.js';
+} from '../../../../../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
 
-import { Emprestimo } from './emprestimo.entity.js';
+import { Emprestimo } from '../../../../../src/modules/emprestimos/domain/entities/emprestimo.entity.js';
 
 describe('Emprestimo', () => {
   function criarEmprestimo(): Emprestimo {

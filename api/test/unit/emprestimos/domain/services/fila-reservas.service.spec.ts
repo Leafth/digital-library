@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
-import { Reserva } from '../entities/reserva.entity.js';
-import { StatusReserva } from '../enums/status-reserva.enum.js';
+import { Reserva } from '../../../../../src/modules/emprestimos/domain/entities/reserva.entity.js';
+import { StatusReserva } from '../../../../../src/modules/emprestimos/domain/enums/status-reserva.enum.js';
 
-import { FilaReservas } from './fila-reservas.service.js';
+import { FilaReservas } from '../../../../../src/modules/emprestimos/domain/services/fila-reservas.service.js';
 
 describe('FilaReservas', () => {
   const fila = new FilaReservas();

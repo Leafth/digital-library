@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 
-import { Emprestimo } from '../entities/emprestimo.entity.js';
-import { Exemplar } from '../entities/exemplar.entity.js';
-import { Leitor } from '../entities/leitor.entity.js';
-import { Reserva } from '../entities/reserva.entity.js';
+import { Emprestimo } from '../../../../../src/modules/emprestimos/domain/entities/emprestimo.entity.js';
+import { Exemplar } from '../../../../../src/modules/emprestimos/domain/entities/exemplar.entity.js';
+import { Leitor } from '../../../../../src/modules/emprestimos/domain/entities/leitor.entity.js';
+import { Reserva } from '../../../../../src/modules/emprestimos/domain/entities/reserva.entity.js';
 
-import { SituacaoLeitor } from '../enums/situacao-leitor.enum.js';
-import { StatusEmprestimo } from '../enums/status-emprestimo.enum.js';
-import { StatusExemplar } from '../enums/status-exemplar.enum.js';
-import { StatusReserva } from '../enums/status-reserva.enum.js';
+import { SituacaoLeitor } from '../../../../../src/modules/emprestimos/domain/enums/situacao-leitor.enum.js';
+import { StatusEmprestimo } from '../../../../../src/modules/emprestimos/domain/enums/status-emprestimo.enum.js';
+import { StatusExemplar } from '../../../../../src/modules/emprestimos/domain/enums/status-exemplar.enum.js';
+import { StatusReserva } from '../../../../../src/modules/emprestimos/domain/enums/status-reserva.enum.js';
 
 import {
   ExemplarIndisponivelError,
   ReservaPrioritariaError,
-} from '../errors/emprestimos.errors.js';
+} from '../../../../../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
 
-import { FilaReservas } from './fila-reservas.service.js';
-import { PoliticaEmprestimo } from './politica-emprestimo.service.js';
+import { FilaReservas } from '../../../../../src/modules/emprestimos/domain/services/fila-reservas.service.js';
+import { PoliticaEmprestimo } from '../../../../../src/modules/emprestimos/domain/services/politica-emprestimo.service.js';
 
 describe('Colaboração do domínio de empréstimos', () => {
   const politica = new PoliticaEmprestimo();

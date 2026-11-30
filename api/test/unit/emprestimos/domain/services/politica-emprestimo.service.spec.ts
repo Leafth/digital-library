@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { Emprestimo } from '../entities/emprestimo.entity.js';
-import { Leitor } from '../entities/leitor.entity.js';
+import { Emprestimo } from '../../../../../src/modules/emprestimos/domain/entities/emprestimo.entity.js';
+import { Leitor } from '../../../../../src/modules/emprestimos/domain/entities/leitor.entity.js';
 
-import { SituacaoLeitor } from '../enums/situacao-leitor.enum.js';
+import { SituacaoLeitor } from '../../../../../src/modules/emprestimos/domain/enums/situacao-leitor.enum.js';
 
 import {
   LeitorInativoError,
   LimiteEmprestimosAtingidoError,
   EmprestimoEmAtrasoError,
-} from '../errors/emprestimos.errors.js';
+} from '../../../../../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
 
-import { PoliticaEmprestimo } from './politica-emprestimo.service.js';
+import { PoliticaEmprestimo } from '../../../../../src/modules/emprestimos/domain/services/politica-emprestimo.service.js';
 
 describe('PoliticaEmprestimo', () => {
   const politica = new PoliticaEmprestimo();

@@ -1,22 +1,22 @@
 import 'dotenv/config';
 import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
-import { PrismaService } from '../src/infrastructure/database/prisma.service.js';
+import { PrismaService } from '../../src/infrastructure/database/prisma.service.js';
 import {
   PrismaTransactionContext,
   TransacaoObrigatoriaError,
-} from '../src/infrastructure/database/prisma-transaction.context.js';
-import { PrismaUsuarioRepository } from '../src/modules/auth/adapters/outbound/persistence/prisma-usuario.repository.js';
-import { PerfilUsuario } from '../src/modules/auth/domain/enums/perfil-usuario.enum.js';
-import { PrismaEmprestimoRepository } from '../src/modules/emprestimos/adapters/outbound/persistence/prisma-emprestimo.repository.js';
-import { PrismaExemplarRepository } from '../src/modules/emprestimos/adapters/outbound/persistence/prisma-exemplar.repository.js';
-import { PrismaLeitorRepository } from '../src/modules/emprestimos/adapters/outbound/persistence/prisma-leitor.repository.js';
-import { PrismaReservaRepository } from '../src/modules/emprestimos/adapters/outbound/persistence/prisma-reserva.repository.js';
-import { PrismaUnitOfWork } from '../src/modules/emprestimos/adapters/outbound/persistence/prisma-unit-of-work.adapter.js';
-import { Emprestimo } from '../src/modules/emprestimos/domain/entities/emprestimo.entity.js';
-import { StatusExemplar } from '../src/modules/emprestimos/domain/enums/status-exemplar.enum.js';
-import { StatusReserva } from '../src/modules/emprestimos/domain/enums/status-reserva.enum.js';
-import { ExemplarIndisponivelError } from '../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
+} from '../../src/infrastructure/database/prisma-transaction.context.js';
+import { PrismaUsuarioRepository } from '../../src/modules/auth/adapters/outbound/persistence/prisma-usuario.repository.js';
+import { PerfilUsuario } from '../../src/modules/auth/domain/enums/perfil-usuario.enum.js';
+import { PrismaEmprestimoRepository } from '../../src/modules/emprestimos/adapters/outbound/persistence/prisma-emprestimo.repository.js';
+import { PrismaExemplarRepository } from '../../src/modules/emprestimos/adapters/outbound/persistence/prisma-exemplar.repository.js';
+import { PrismaLeitorRepository } from '../../src/modules/emprestimos/adapters/outbound/persistence/prisma-leitor.repository.js';
+import { PrismaReservaRepository } from '../../src/modules/emprestimos/adapters/outbound/persistence/prisma-reserva.repository.js';
+import { PrismaUnitOfWork } from '../../src/modules/emprestimos/adapters/outbound/persistence/prisma-unit-of-work.adapter.js';
+import { Emprestimo } from '../../src/modules/emprestimos/domain/entities/emprestimo.entity.js';
+import { StatusExemplar } from '../../src/modules/emprestimos/domain/enums/status-exemplar.enum.js';
+import { StatusReserva } from '../../src/modules/emprestimos/domain/enums/status-reserva.enum.js';
+import { ExemplarIndisponivelError } from '../../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
 
 const urlTeste = process.env['DATABASE_URL_TEST'];
 
