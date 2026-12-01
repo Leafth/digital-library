@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { Emprestimo } from '../../domain/entities/emprestimo.entity.js';
-import { Exemplar } from '../../domain/entities/exemplar.entity.js';
-import { Reserva } from '../../domain/entities/reserva.entity.js';
-import { StatusEmprestimo } from '../../domain/enums/status-emprestimo.enum.js';
-import { StatusExemplar } from '../../domain/enums/status-exemplar.enum.js';
-import { StatusReserva } from '../../domain/enums/status-reserva.enum.js';
-import { EmprestimoJaDevolvidoError } from '../../domain/errors/emprestimos.errors.js';
-import { FilaReservas } from '../../domain/services/fila-reservas.service.js';
-import type { UnitOfWork } from '../ports/unit-of-work.port.js';
-import { RegistrarDevolucaoUseCase } from './registrar-devolucao.use-case.js';
+import { Emprestimo } from '../../../../../src/modules/emprestimos/domain/entities/emprestimo.entity.js';
+import { Exemplar } from '../../../../../src/modules/emprestimos/domain/entities/exemplar.entity.js';
+import { Reserva } from '../../../../../src/modules/emprestimos/domain/entities/reserva.entity.js';
+import { StatusEmprestimo } from '../../../../../src/modules/emprestimos/domain/enums/status-emprestimo.enum.js';
+import { StatusExemplar } from '../../../../../src/modules/emprestimos/domain/enums/status-exemplar.enum.js';
+import { StatusReserva } from '../../../../../src/modules/emprestimos/domain/enums/status-reserva.enum.js';
+import { EmprestimoJaDevolvidoError } from '../../../../../src/modules/emprestimos/domain/errors/emprestimos.errors.js';
+import { FilaReservas } from '../../../../../src/modules/emprestimos/domain/services/fila-reservas.service.js';
+import type { UnitOfWork } from '../../../../../src/modules/emprestimos/application/ports/unit-of-work.port.js';
+import { RegistrarDevolucaoUseCase } from '../../../../../src/modules/emprestimos/application/use-cases/registrar-devolucao.use-case.js';
 
 const AGORA = new Date('2026-11-30T12:00:00.000Z');
 const emprestimo = () =>
